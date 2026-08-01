@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="SuperShop Admin Dashboard — Manage products, view sales analytics, and control your store.">
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Admin Dashboard — SuperShop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/aurora.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <style>
+    body { background: #070b14; overflow-x: hidden; }
+
+    /* ─── Top bar ─── */
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: var(--clr-bg-2);
+      border-bottom: 1px solid var(--clr-border);
+      position: sticky;
+      top: 0;
+      z-index: calc(var(--z-nav) - 1);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .page-title-bar {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.75rem;
+      background: rgba(124,58,237,0.2);
+      border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #a78bfa;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 9999px;
+      font-size: 0.85rem;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--grad-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    /* ─── Section cards ─── */
+    .admin-section {
+      background: var(--grad-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-xl);
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .admin-section-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--clr-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .admin-section-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .admin-section-body {
+      padding: 2rem;
+    }
+
+    /* ─── Product form ─── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .form-span-2 { grid-column: 1 / -1; }
+
+    .img-preview-wrap {
+      margin-top: 0.75rem;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--clr-border);
+      background: var(--clr-surface);
+    }
+
+    #img-preview {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* ─── Table toolbar ─── */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ─── Stat grid ─── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid   { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .admin-section-body { padding: 1.25rem; }
+      .admin-topbar { padding: 0.75rem 1rem; }
+    }
+
+    /* ─── Sidebar ─── */
+    .admin-sidebar {
+      padding-top: 1.5rem;
+    }
+
+    /* ─── Navigation tab highlight ─── */
+    .admin-main {
+      padding: 1.5rem 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .admin-main { padding: 1rem; margin-left: 0; }
+    }
+
+    /* ─── Neon Stat Cards ─── */
+    .stat-card {
+      background: rgba(10, 14, 24, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    
+    .stat-card.violet:hover { border-color: #7c3aed; box-shadow: 0 0 20px rgba(124,58,237,0.3); }
+    .stat-card.violet::after { box-shadow: inset 0 0 20px rgba(124,58,237,0.2); }
+    .stat-card.violet:hover::after { opacity: 1; }
+
+    .stat-card.cyan:hover { border-color: #06b6d4; box-shadow: 0 0 20px rgba(6,182,212,0.3); }
+    .stat-card.cyan::after { box-shadow: inset 0 0 20px rgba(6,182,212,0.2); }
+    .stat-card.cyan:hover::after { opacity: 1; }
+
+    .stat-card.gold:hover { border-color: #f59e0b; box-shadow: 0 0 20px rgba(245,158,11,0.3); }
+    .stat-card.gold::after { box-shadow: inset 0 0 20px rgba(245,158,11,0.2); }
+    .stat-card.gold:hover::after { opacity: 1; }
+
+    .stat-card.green:hover { border-color: #10b981; box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+    .stat-card.green::after { box-shadow: inset 0 0 20px rgba(16,185,129,0.2); }
+    .stat-card.green:hover::after { opacity: 1; }
+
+  </style>
+</head>
+<body>
+<!-- Aurora panel background -->
+<div class="panel-aurora">
+  <div class="aurora-orb aurora-orb-1"></div>
+  <div class="aurora-orb aurora-orb-2"></div>
+  <div class="hex-grid"></div>
+  <div class="noise-overlay"></div>
+</div>
+<div class="admin-layout">
+
+  <!-- ─── Sidebar ─── -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="sidebar-logo">
+      <a href="index.html" class="logo">⚡ SuperShop</a>
+      <div style="font-size:0.72rem; color:var(--clr-text-faint); margin-top:0.25rem; text-transform:uppercase; letter-spacing:0.08em;">Admin Panel</div>
+    </div>
+
+    <div class="sidebar-section-label">Management</div>
+    <nav class="sidebar-nav">
+      <a href="admin.html" class="sidebar-link active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </a>
+      <a href="admin.html" class="sidebar-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+        </svg>
+        Products
+      </a>
+      <a href="sales.html" class="sidebar-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="20" x2="12" y2="10"/>
+          <line x1="18" y1="20" x2="18" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="16"/>
+        </svg>
+        Sales Dashboard
+      </a>
+
+      <div class="sidebar-section-label">Store</div>
+      <a href="index.html" class="sidebar-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        View Storefront
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm w-full" onclick="Auth.logout()" style="justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─── -->
+  <main class="admin-main">
+
+    <!-- Topbar -->
+    <div class="admin-topbar" style="margin: -1.5rem -2rem 1.5rem; border-radius:0;">
+      <div class="topbar-left">
+        <button class="btn btn-ghost btn-sm btn-icon" id="sidebar-toggle" aria-label="Toggle Sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="page-title-bar">Admin Dashboard</div>
+        <span class="admin-badge">⚙ Admin</span>
+      </div>
+      <div class="topbar-right">
+        <a href="index.html" class="btn btn-ghost btn-sm">← Store</a>
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <span id="admin-user-name">Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card violet" data-reveal>
+        <div class="stat-icon violet">📦</div>
+        <div class="stat-value text-gradient" id="stat-products">0</div>
+        <div class="stat-label">Total Products</div>
+        <div class="stat-change up">↑ Growing catalog</div>
+      </div>
+      <div class="stat-card cyan" data-reveal data-delay="100">
+        <div class="stat-icon cyan">💰</div>
+        <div class="stat-value" style="color:#67e8f9;" id="stat-revenue">₹0</div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-change up">↑ All time</div>
+      </div>
+      <div class="stat-card gold" data-reveal data-delay="200">
+        <div class="stat-icon gold">📋</div>
+        <div class="stat-value" style="color:#fcd34d;" id="stat-orders">0</div>
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-change up">↑ All time</div>
+      </div>
+      <div class="stat-card green" data-reveal data-delay="300">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-value" style="color:#6ee7b7;" id="stat-delivered">0</div>
+        <div class="stat-label">Delivered</div>
+        <div class="stat-change up">↑ High fulfillment</div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Product Form -->
+    <div class="admin-section" data-reveal>
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          <span id="form-title">Add New Product</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="form-clear">
+          ✕ Clear Form
+        </button>
+      </div>
+      <div class="admin-section-body">
+        <form id="product-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="f-name">Product Name *</label>
+              <input class="form-input" type="text" id="f-name" placeholder="e.g. Quantum Headphones" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-category">Category *</label>
+              <input class="form-input" type="text" id="f-category" placeholder="e.g. Electronics" required list="category-list">
+              <datalist id="category-list">
+                <option value="Electronics">
+                <option value="Accessories">
+                <option value="Wearables">
+                <option value="Photography">
+                <option value="Furniture">
+                <option value="Fashion">
+                <option value="Sports">
+                <option value="Books">
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-price">Sale Price (₹) *</label>
+              <input class="form-input" type="number" id="f-price" placeholder="e.g. 12999" min="0" step="1" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-original-price">Original Price (₹)</label>
+              <input class="form-input" type="number" id="f-original-price" placeholder="e.g. 17999 (optional)" min="0" step="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-stock">Stock Quantity *</label>
+              <input class="form-input" type="number" id="f-stock" placeholder="e.g. 25" min="0" step="1" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-badge">Badge Label</label>
+              <input class="form-input" type="text" id="f-badge" placeholder="e.g. New, Hot, Sale (optional)">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-badge-type">Badge Color</label>
+              <select class="form-input" id="f-badge-type">
+                <option value="">None</option>
+                <option value="primary">Violet</option>
+                <option value="accent">Cyan</option>
+                <option value="success">Green</option>
+                <option value="warning">Yellow</option>
+                <option value="danger">Red</option>
+                <option value="gold">Gold</option>
+              </select>
+            </div>
+            <div class="form-group form-span-2">
+              <label class="form-label" for="f-image">Image URL *</label>
+              <input class="form-input" type="url" id="f-image" placeholder="https://example.com/image.jpg" required>
+              <div class="img-preview-wrap">
+                <img id="img-preview" alt="Product preview">
+              </div>
+            </div>
+            <div class="form-group form-span-2">
+              <label class="form-label" for="f-description">Description</label>
+              <textarea class="form-input" id="f-description" placeholder="Product description..." rows="3"></textarea>
+            </div>
+            <div class="form-span-2" style="display:flex; gap:1rem; justify-content:flex-end; margin-top:0.5rem;">
+              <button type="button" class="btn btn-ghost" id="form-clear-2" onclick="document.getElementById('form-clear').click()">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="form-submit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Add Product
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="admin-section" data-reveal>
+      <div class="admin-section-header">
+        <div class="admin-section-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+          Product Catalog
+          <span class="badge badge-primary" id="products-count"></span>
+        </div>
+        <div class="table-toolbar">
+          <div class="search-wrap" style="max-width:280px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input class="form-input" type="text" id="product-search" placeholder="Search products...">
+          </div>
+        </div>
+      </div>
+      <div class="data-table-wrap" style="border:none; border-radius:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Rating</th>
+              <th>Badge</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody">
+            <tr>
+              <td colspan="7" style="text-align:center; padding:2rem; color:var(--clr-text-faint);">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Mobile Admin Bottom Nav -->
+<nav class="bottom-nav admin-bottom-nav" aria-label="Admin Mobile Nav">
+  <div class="bottom-nav-inner">
+    <a href="admin.html" class="bottom-nav-item active">
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+      </span>
+      <span class="bottom-nav-label">Dashboard</span>
+    </a>
+    <a href="admin.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+      </span>
+      <span class="bottom-nav-label">Add</span>
+    </a>
+    <a href="sales.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>
+        </svg>
+      </span>
+      <span class="bottom-nav-label">Sales</span>
+    </a>
+    <a href="index.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        </svg>
+      </span>
+      <span class="bottom-nav-label">Store</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Quick Action FAB -->
+<button class="fab-btn" onclick="document.getElementById('product-form').scrollIntoView({behavior:'smooth'}); document.getElementById('f-name').focus();" title="Add Product">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+</button>
+
+<style>
+  .fab-btn {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 15px rgba(124,58,237,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fab-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(124,58,237,0.7);
+  }
+  @media (max-width: 768px) {
+    .fab-btn { bottom: 100px; right: 15px; }
+  }
+</style>
+
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

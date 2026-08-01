@@ -1,0 +1,46 @@
+{
+  "name": "SuperShop",
+  "short_name": "SuperShop",
+  "description": "Premium e-commerce for electronics, accessories and more. Shop the future today.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["shopping", "lifestyle"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Shop Now",
+      "short_name": "Shop",
+      "url": "/index.html#products",
+      "description": "Browse all products"
+    },
+    {
+      "name": "Admin Dashboard",
+      "short_name": "Admin",
+      "url": "/admin.html",
+      "description": "Manage your store"
+    },
+    {
+      "name": "Sales Dashboard",
+      "short_name": "Sales",
+      "url": "/sales.html",
+      "description": "View daily sales"
+    }
+  ]
+}

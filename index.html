@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="SuperShop — E-Commerce Website">
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <title>SuperShop — Shop the Future</title>
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/aurora.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <style>
+    /* Category Block Specifics */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .section-title span {
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .category-block {
+      padding: 4rem 0;
+      position: relative;
+    }
+    
+    .category-block:nth-child(even) {
+      background: rgba(10, 14, 24, 0.4);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Horizontal scroll for some sections */
+    .horizontal-scroll {
+      display: flex;
+      gap: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none; /* Firefox */
+    }
+    .horizontal-scroll::-webkit-scrollbar { display: none; }
+    .horizontal-scroll > * {
+      min-width: 280px;
+      scroll-snap-align: start;
+    }
+
+    /* Flash Deal Timer */
+    .flash-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 99px;
+      color: var(--clr-danger);
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-left: auto;
+    }
+
+    /* Best Seller Banner */
+    .promo-banner {
+      background: linear-gradient(135deg, #7c3aed, #f59e0b);
+      border-radius: var(--radius-xl);
+      padding: 3rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(124,58,237,0.3);
+      margin: 4rem 0;
+    }
+    .promo-banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.1"><circle cx="50" cy="50" r="40" fill="none" stroke="white" stroke-width="2"/></svg>') repeat;
+      opacity: 0.2;
+    }
+    .promo-content { position: relative; z-index: 2; max-width: 500px; }
+    .promo-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; line-height: 1.1; }
+    .promo-btn {
+      background: white; color: #000;
+      padding: 0.75rem 1.5rem; border-radius: 99px;
+      font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: transform 0.2s;
+    }
+    .promo-btn:hover { transform: scale(1.05); }
+    
+    /* Wishlist Button on Product Cards */
+    .wishlist-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(10, 14, 24, 0.4);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s;
+    }
+    .wishlist-btn:hover { transform: scale(1.1); background: rgba(10, 14, 24, 0.8); }
+    .wishlist-btn.active { color: var(--clr-danger); text-shadow: 0 0 10px rgba(239,68,68,0.5); }
+    
+  </style>
+</head>
+<body>
+
+<!-- Aurora panel background -->
+<div class="panel-aurora">
+  <div class="aurora-orb aurora-orb-1"></div>
+  <div class="aurora-orb aurora-orb-2"></div>
+  <div class="hex-grid"></div>
+  <div class="noise-overlay"></div>
+</div>
+
+<!-- Header -->
+<header class="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">SuperShop</span>
+    </a>
+    <div class="nav-links">
+      <a href="#home" class="nav-link">Home</a>
+      <a href="#deals" class="nav-link">Flash Deals</a>
+      <a href="#electronics" class="nav-link">Electronics</a>
+      <a href="#wearables" class="nav-link">Wearables</a>
+    </div>
+    <div class="nav-actions">
+      <!-- Wishlist link -->
+      <a href="wishlist.html" class="nav-icon-btn" title="Wishlist">
+        ❤️
+        <span class="cart-badge" id="wishlist-badge" style="display:none;">0</span>
+      </a>
+      <!-- Cart -->
+      <a href="checkout.html" class="nav-icon-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="cart-badge" id="cart-badge">0</span>
+      </a>
+      <button class="btn btn-primary" id="btn-login" onclick="window.location.href='login.html'">Login</button>
+      
+      <!-- User Menu Dropdown (Hidden initially) -->
+      <div class="user-menu-wrap" id="user-menu" style="display:none; position:relative;">
+        <button class="nav-icon-btn" id="user-menu-btn" style="border:1px solid var(--clr-primary); border-radius:50%;">
+          👤
+        </button>
+        <div class="user-dropdown" id="user-dropdown">
+          <div style="padding:1rem; border-bottom:1px solid var(--clr-border);">
+            <div style="font-weight:700;" id="user-name-display">User</div>
+            <div style="font-size:0.75rem; color:var(--clr-text-muted);" id="user-role-display">Customer</div>
+          </div>
+          <a href="orders.html" class="dropdown-item">📦 My Orders</a>
+          <a href="admin.html" class="dropdown-item" id="link-admin" style="display:none;">⚙️ Admin Panel</a>
+          <button class="dropdown-item" style="width:100%; text-align:left; color:var(--clr-danger);" onclick="Auth.logout()">
+            Log Out
+          </button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero Section -->
+  <section class="hero-section" id="home">
+    <div class="hero-bg-accent"></div>
+    <div class="container hero-content">
+      <span class="badge badge-primary animate-fade-in-up">🚀 Next-Gen Shopping Experience</span>
+      <h1 class="hero-title animate-fade-in-up" style="animation-delay: 100ms;">
+        Discover the Future of <br>
+        <span class="text-gradient">Tech & Lifestyle</span>
+      </h1>
+      <p class="hero-subtitle animate-fade-in-up" style="animation-delay: 200ms;">
+        Experience lightning-fast delivery, secure payments, and premium products curated just for you.
+      </p>
+      <div class="hero-actions animate-fade-in-up" style="animation-delay: 300ms;">
+        <a href="#electronics" class="btn btn-primary btn-lg">Explore Catalog</a>
+        <a href="#deals" class="btn btn-ghost btn-lg">View Flash Deals</a>
+      </div>
+      
+      <!-- Live stats -->
+      <div style="margin-top: 3rem; display:flex; gap:2rem; justify-content:center; opacity:0.8; font-size:0.9rem;" class="animate-fade-in-up" style="animation-delay: 400ms;">
+        <div>🔥 <strong style="color:white;">2,450+</strong> active shoppers</div>
+        <div>⭐ <strong style="color:white;">4.9/5</strong> average rating</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flash Deals Block -->
+  <section class="category-block" id="deals">
+    <div class="container">
+      <div class="section-title data-reveal">
+        ⚡ <span>Flash Deals</span>
+        <div class="flash-timer" id="flash-timer">02:45:10</div>
+      </div>
+      <div class="horizontal-scroll" id="flash-deals-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Electronics Block -->
+  <section class="category-block" id="electronics">
+    <div class="container">
+      <div class="section-title data-reveal">
+        🎧 <span>Electronics & Gaming</span>
+      </div>
+      <div class="product-grid" id="electronics-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Promo Banner -->
+  <section class="container data-reveal">
+    <div class="promo-banner">
+      <div class="promo-content">
+        <div class="badge badge-neutral" style="margin-bottom:1rem; background:rgba(0,0,0,0.3); color:white; border-color:transparent;">MEMBERS ONLY</div>
+        <h2 class="promo-title">Get 20% Off <br>Your First Order</h2>
+        <p style="font-size:1.1rem; margin-bottom:1.5rem; opacity:0.9;">Sign up today and use code <strong>SUPER20</strong> at checkout.</p>
+        <a href="login.html" class="promo-btn">Claim Offer →</a>
+      </div>
+      <div style="position:relative; z-index:2; font-size:8rem; filter:drop-shadow(0 20px 30px rgba(0,0,0,0.4)); transform:rotate(15deg);">
+        🎁
+      </div>
+    </div>
+  </section>
+
+  <!-- Accessories Block -->
+  <section class="category-block" id="accessories">
+    <div class="container">
+      <div class="section-title data-reveal">
+        🖱️ <span>Accessories</span>
+      </div>
+      <div class="product-grid" id="accessories-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+  
+  <!-- Wearables Block -->
+  <section class="category-block" id="wearables">
+    <div class="container">
+      <div class="section-title data-reveal">
+        ⌚ <span>Wearables</span>
+      </div>
+      <div class="horizontal-scroll" id="wearables-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+  
+  <div style="height: 60px;"></div>
+
+</main>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Mobile Bottom Navigation (Only visible on small screens) -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <a href="index.html" class="bottom-nav-item active">
+      <span class="bottom-nav-icon">🏠</span>
+      <span class="bottom-nav-label">Home</span>
+    </a>
+    <a href="#electronics" class="bottom-nav-item">
+      <span class="bottom-nav-icon">🛍️</span>
+      <span class="bottom-nav-label">Products</span>
+    </a>
+    <a href="checkout.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">🛒</span>
+      <span class="bottom-nav-label">Cart</span>
+      <span class="mobile-cart-badge" id="mobile-cart-badge">0</span>
+    </a>
+    <a href="login.html" class="bottom-nav-item" id="mobile-nav-account">
+      <span class="bottom-nav-icon">👤</span>
+      <span class="bottom-nav-label">Account</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Scripts -->
+<script src="products/my-products.js"></script>
+<script src="js/app.js"></script>
+<script src="js/wishlist.js"></script>
+<script src="js/chatbot.js"></script>
+<script src="js/live-feed.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Toast.init();
+  updateAuthUI();
+  renderCategorizedProducts();
+  startFlashTimer();
+});
+
+// Flash Deal Timer
+function startFlashTimer() {
+  const el = document.getElementById('flash-timer');
+  let time = 2 * 3600 + 45 * 60 + 10; // 2h 45m 10s
+  setInterval(() => {
+    time--;
+    if(time < 0) time = 24 * 3600;
+    const h = String(Math.floor(time / 3600)).padStart(2, '0');
+    const m = String(Math.floor((time % 3600) / 60)).padStart(2, '0');
+    const s = String(time % 60).padStart(2, '0');
+    el.textContent = `⏳ ${h}:${m}:${s}`;
+  }, 1000);
+}
+
+function updateAuthUI() {
+  const user = Auth.getUser();
+  const btnLogin = document.getElementById('btn-login');
+  const userMenu = document.getElementById('user-menu');
+  const userMenuBtn = document.getElementById('user-menu-btn');
+  const dropdown = document.getElementById('user-dropdown');
+  const linkAdmin = document.getElementById('link-admin');
+  
+  // Mobile nav account link update
+  const mobAcc = document.getElementById('mobile-nav-account');
+
+  if (user) {
+    if (btnLogin) btnLogin.style.display = 'none';
+    if (userMenu) userMenu.style.display = 'block';
+    
+    document.getElementById('user-name-display').textContent = user.name;
+    document.getElementById('user-role-display').textContent = user.role === 'admin' ? 'Store Admin' : 'Customer';
+    
+    if (user.role === 'admin' && linkAdmin) linkAdmin.style.display = 'flex';
+    
+    // Toggle dropdown
+    if(userMenuBtn) {
+      userMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('show');
+      });
+      document.addEventListener('click', () => dropdown.classList.remove('show'));
+    }
+    
+    // Update mobile nav destination
+    if(mobAcc) mobAcc.href = user.role === 'admin' ? 'admin.html' : 'orders.html';
+  }
+}
+
+// Global updateCartCount to sync both badges
+window.updateCartCount = function() {
+  const c = Cart.count();
+  
+  // Desktop badge
+  const dt = document.getElementById('cart-badge');
+  if(dt) {
+    dt.textContent = c;
+    dt.style.display = c > 0 ? 'flex' : 'none';
+    if (c > 0) { dt.style.transform = 'scale(1.2)'; setTimeout(() => dt.style.transform = 'scale(1)', 200); }
+  }
+  
+  // Mobile nav badge
+  const mt = document.getElementById('mobile-cart-badge');
+  if(mt) {
+    mt.textContent = c;
+    mt.style.display = c > 0 ? 'flex' : 'none';
+    if (c > 0) { mt.style.transform = 'scale(1.2)'; setTimeout(() => mt.style.transform = 'scale(1)', 200); }
+  }
+};
+
+// Bind Cart update event
+Cart.onUpdate = updateCartCount;
+updateCartCount();
+
+// Render Products by Category
+function renderCategorizedProducts() {
+  const products = Products.getAll();
+  
+  const electronics = products.filter(p => p.category === 'Electronics' || p.category === 'Photography');
+  const accessories = products.filter(p => p.category === 'Accessories');
+  const wearables   = products.filter(p => p.category === 'Wearables' || p.category === 'Fashion');
+  
+  // Flash deals (items with discount > 20% or badge 'Hot'/'Sale')
+  const deals = products.filter(p => 
+    p.badge === 'Sale' || p.badge === 'Hot' || p.badgeType === 'danger' || 
+    (p.originalPrice && p.price < p.originalPrice * 0.8)
+  );
+
+  // If deals is empty, fallback to 3 random items
+  const finalDeals = deals.length > 0 ? deals : products.slice(0, 3);
+  
+  document.getElementById('flash-deals-grid').innerHTML = finalDeals.map((p, i) => buildCard(p, i, true)).join('');
+  document.getElementById('electronics-grid').innerHTML = electronics.map((p, i) => buildCard(p, i)).join('');
+  document.getElementById('accessories-grid').innerHTML = accessories.map((p, i) => buildCard(p, i)).join('');
+  document.getElementById('wearables-grid').innerHTML   = wearables.map((p, i) => buildCard(p, i, true)).join('');
+  
+  Wishlist.updateUI(); // update heart states
+}
+
+function buildCard(p, i, isHorizontal = false) {
+  const hasWishlist = Wishlist.has(p.id);
+  const heartIcon = hasWishlist ? '❤️' : '♡';
+  const heartClass = hasWishlist ? 'active' : '';
+  
+  return `
+    <div class="product-card data-reveal" style="animation-delay: ${i * 50}ms; ${isHorizontal ? 'min-width:280px;' : ''}">
+      <button class="wishlist-btn ${heartClass}" data-id="${p.id}" onclick="Wishlist.toggle('${p.id}', this)">${heartIcon}</button>
+      <div class="product-img-wrap">
+        <img src="${p.image}" class="product-img" alt="${p.name}" loading="lazy"
+          onerror="this.src='https://via.placeholder.com/300x250/1e1b4b/7c3aed?text=IMG'">
+        ${p.badge ? `<span class="product-badge badge-${p.badgeType || 'primary'}">${p.badge}</span>` : ''}
+      </div>
+      <div class="product-content">
+        <div class="product-category">${p.category}</div>
+        <h3 class="product-title">${p.name}</h3>
+        <div class="product-meta">
+          <div class="rating">★ ${p.rating} <span style="color:var(--clr-text-muted)">(${p.reviews})</span></div>
+          <div class="stock ${p.stock < 10 ? 'low' : ''}">${p.stock > 0 ? (p.stock < 10 ? `Only ${p.stock} left` : 'In Stock') : 'Out of Stock'}</div>
+        </div>
+        <div class="product-bottom">
+          <div class="price-wrap">
+            <span class="price">${Utils.formatPrice(p.price)}</span>
+            ${p.originalPrice ? `<span class="price-original">${Utils.formatPrice(p.originalPrice)}</span>` : ''}
+          </div>
+          <button class="btn btn-primary btn-icon" onclick="addToCart('${p.id}')" ${p.stock === 0 ? 'disabled' : ''} aria-label="Add to cart">
+            +
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addToCart(id) {
+  Cart.add(id, 1);
+  Toast.success('Added to cart!');
+}
+
+</script>
+</body>
+</html>
